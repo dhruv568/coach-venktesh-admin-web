@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #fff9ed;
+  --bg-surface: #ffffff;
+  --bg-elevated: #fdf4e2;
+  --bg-muted: #f5edf7;
+  --bg-sidebar: #ffffff;
+  --text-primary: #24182a;
+  --text-heading: #42144f;
+  --text-muted: #5d5363;
+  --border-subtle: #e7dce9;
+  --border-gold: #f6e7ba;
+  --border-input: #d8d0da;
+  --brand-purple: #42144f;
+  --brand-purple-hover: #571d67;
+  --brand-gold: #d8a83e;
+  --brand-gold-hover: #c5962f;
+  --brand-soft-gold: #f6e7ba;
+  --brand-lavender: #f5edf7;
+  --status-success: #1f6e43;
+  --status-warning: #9a6700;
+  --status-danger: #b3261e;
+}
+
+.dark {
+  --bg-canvas: #120819;
+  --bg-surface: #1d1028;
+  --bg-elevated: #261635;
+  --bg-muted: #2d1b3f;
+  --bg-sidebar: #180d22;
+  --text-primary: #fff9ed;
+  --text-heading: #f6e7ba;
+  --text-muted: #c6b8d0;
+  --border-subtle: #38214d;
+  --border-gold: rgba(216, 168, 62, 0.3);
+  --border-input: #472c5f;
+  --brand-purple: #78338d;
+  --brand-purple-hover: #8d42a4;
+  --brand-gold: #e0b145;
+  --brand-gold-hover: #eab94f;
+  --brand-soft-gold: rgba(246, 231, 186, 0.16);
+  --brand-lavender: rgba(120, 51, 141, 0.22);
+  --status-success: #46b978;
+  --status-warning: #eab308;
+  --status-danger: #f87171;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.celestial-halo {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(216, 168, 62, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 86% 8%, rgba(66, 20, 79, 0.08) 0%, transparent 40%);
+}
+
+.dark .celestial-halo {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(224, 177, 69, 0.12) 0%, transparent 44%),
+    radial-gradient(circle at 86% 8%, rgba(139, 68, 163, 0.18) 0%, transparent 45%);
+}
+
+.brand-hero-gradient {
+  background: linear-gradient(135deg, #42144f 0%, #2d0c38 55%, #1c0725 100%);
+}
+
+.brand-gold-gradient {
+  background: linear-gradient(135deg, #e7bd56 0%, #d8a83e 60%, #c18f27 100%);
+}
+
+@keyframes gentleFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: gentleFadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+}
