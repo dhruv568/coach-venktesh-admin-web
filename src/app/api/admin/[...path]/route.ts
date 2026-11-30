@@ -1,3 +1,4 @@
+import { getBackendApiBaseUrl } from "@/lib/server/env";
 import { NextResponse, type NextRequest } from "next/server";
 import { backendFetch } from "@/lib/server/backend-client";
 import {
@@ -71,6 +72,11 @@ async function handleProxy(
   }
 
   try {
+    if (method === "GET" && /^\/admin\/commerce\/orders\/[0-9a-f-]{36}\/receipt\.pdf$/i.test(upstreamPath)) {
+      const pdf = await fetch(`${getBackendApiBaseUrl()}${upstreamPath}`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15000) });
+      if (!pdf.ok) return NextResponse.json({ message: 'Receipt unavailable' }, { status: pdf.status });
+      return new NextResponse(await pdf.arrayBuffer(), { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="purchase-receipt.pdf"', 'Cache-Control': 'private, no-store' } });
+    }
     const upstream = await backendFetch(fullPath, {
       method,
       token,

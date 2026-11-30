@@ -10,6 +10,7 @@ const PROTECTED_PREFIXES = [
   "/live-classes",
   "/bookings",
   "/payments",
+  "/commerce",
   "/notifications",
   "/homepage",
   "/support-chat",
