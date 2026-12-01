@@ -63,6 +63,8 @@ export const LiveSessionFormSchema = z.object({
     .optional()
     .or(z.literal("")),
   instructorName: z.string().trim().min(2).max(100),
+  coachSubtitle: z.string().trim().max(160).optional().or(z.literal("")),
+  joiningNote: z.string().trim().max(200).optional().or(z.literal("")),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Select a valid date.").refine((value) => {
     const date = new Date(`${value}T00:00:00Z`);
     return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;

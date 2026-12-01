@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Copy,
   Edit3,
   ExternalLink,
   List,
@@ -894,19 +893,6 @@ export function BookingsClient() {
                       </Button>
                     ) : (
                       <>
-                        {detailQuery.data.zoomJoinUrl && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              navigator.clipboard?.writeText(detailQuery.data.zoomJoinUrl!);
-                              toast("Client Zoom join link copied.");
-                            }}
-                          >
-                            <Copy className="h-3.5 w-3.5" />
-                            Copy Client Join URL
-                          </Button>
-                        )}
                         {detailQuery.data.status === "CONFIRMED" && (
                           <Button
                             size="sm"

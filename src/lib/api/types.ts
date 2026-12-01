@@ -323,6 +323,8 @@ export interface AdminLiveSession {
   description: string;
   thumbnailReference: string | null;
   instructorName: string;
+  coachSubtitle?: string | null;
+  joiningNote?: string | null;
   startAt: string;
   endAt: string;
   timezone: string;

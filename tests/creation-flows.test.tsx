@@ -88,3 +88,25 @@ it('rejects invalid calendar/timezone inputs and DST gaps; converts IST correctl
   expect(wallTimeToUtcIso('2027-01-15', '19:00', 'Asia/Kolkata')).toBe('2027-01-15T13:30:00.000Z');
   expect(() => wallTimeToUtcIso('2027-03-14', '02:30', 'America/New_York')).toThrow(/does not exist/);
 });
+
+it('submits configurable per-session branding fields without hardcoding across unrelated classes and omits student copy-link controls', async () => {
+  show(<LiveClassesClient />);
+  fireEvent.click(screen.getByRole('button', { name: /Schedule Live Class/ }));
+  change('Session Title', 'Heal Daily');
+  change('Coach Subtitle / Display (Optional)', 'Coach Dr.Venktesh – Spiritual Angel Healer');
+  change('Joining Time Notice (Optional)', 'Must join at 5');
+  change('Description & Preparation Notes', 'Daily evening spiritual alignment.');
+  change('Date', '2027-01-16');
+  fireEvent.submit(screen.getByLabelText('Session Title').closest('form')!);
+  await waitFor(() => {
+    const postCall = request.mock.calls.find(([path, opts]) => path === '/api/admin/live-sessions' && opts?.method === 'POST');
+    expect(postCall).toBeTruthy();
+    expect(postCall![1].body).toMatchObject({
+      title: 'Heal Daily',
+      coachSubtitle: 'Coach Dr.Venktesh – Spiritual Angel Healer',
+      joiningNote: 'Must join at 5',
+    });
+  });
+  expect(screen.queryByText('Copy Student Join Link')).not.toBeInTheDocument();
+  expect(screen.queryByText('Copy Join URL')).not.toBeInTheDocument();
+});

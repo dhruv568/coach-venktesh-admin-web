@@ -8,7 +8,6 @@ import { z } from "zod";
 import {
   Activity,
   CalendarClock,
-  Copy,
   Edit3,
   ExternalLink,
   Plus,
@@ -248,6 +247,8 @@ export function LiveClassesClient() {
       description: "",
       thumbnailReference: "",
       instructorName: "Dr. Venktesh",
+      coachSubtitle: "",
+      joiningNote: "",
       date: "",
       time: "19:00",
       timezone: "Asia/Kolkata",
@@ -272,6 +273,8 @@ export function LiveClassesClient() {
       description: "",
       thumbnailReference: "",
       instructorName: "Dr. Venktesh",
+      coachSubtitle: "",
+      joiningNote: "",
       date: "",
       time: "19:00",
       timezone: "Asia/Kolkata",
@@ -295,6 +298,8 @@ export function LiveClassesClient() {
       description: session.description,
       thumbnailReference: session.thumbnailReference ?? "",
       instructorName: session.instructorName,
+      coachSubtitle: session.coachSubtitle ?? "",
+      joiningNote: session.joiningNote ?? "",
       date: wall.date,
       time: wall.time,
       timezone: tz,
@@ -339,6 +344,8 @@ export function LiveClassesClient() {
       description: parsed.description,
       thumbnailReference: parsed.thumbnailReference || null,
       instructorName: parsed.instructorName,
+      coachSubtitle: parsed.coachSubtitle || null,
+      joiningNote: parsed.joiningNote || null,
       startAt,
       timezone: parsed.timezone,
       durationMinutes: parsed.durationMinutes,
@@ -619,9 +626,14 @@ export function LiveClassesClient() {
                                 {session.title}
                               </button>
                               <div className="text-xs text-[var(--text-muted)]">
-                                {session.instructorName}
+                                {session.coachSubtitle || session.instructorName}
                                 {session.course ? ` • ${session.course.title}` : ""}
                               </div>
+                              {session.joiningNote && (
+                                <div className="mt-0.5 text-[11px] font-medium text-[var(--text-heading)]">
+                                  {session.joiningNote}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </TableCell>
@@ -790,13 +802,12 @@ export function LiveClassesClient() {
                         <TableHead>Zoom Meeting ID</TableHead>
                         <TableHead>Start Time</TableHead>
                         <TableHead>Duration</TableHead>
-                        <TableHead className="text-right">Join Link</TableHead>
+                        <TableHead className="text-right">Access Mode</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {zoomMeetingsQuery.data.items.map((m, idx) => {
                         const meetingId = String(m.id ?? m.meetingId ?? idx);
-                        const joinUrl = typeof m.join_url === "string" ? m.join_url : typeof m.joinUrl === "string" ? m.joinUrl : null;
                         return (
                           <TableRow key={meetingId}>
                             <TableCell className="font-medium text-[var(--text-heading)]">
@@ -814,21 +825,9 @@ export function LiveClassesClient() {
                               {m.duration ? `${String(m.duration)} min` : "—"}
                             </TableCell>
                             <TableCell className="text-right">
-                              {joinUrl ? (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => {
-                                    navigator.clipboard?.writeText(joinUrl);
-                                    toast("Participant join URL copied.");
-                                  }}
-                                >
-                                  <Copy className="h-3.5 w-3.5" />
-                                  Copy Join URL
-                                </Button>
-                              ) : (
-                                "—"
-                              )}
+                              <span className="inline-flex rounded-full bg-[var(--brand-lavender)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-heading)]">
+                                Embedded In-App
+                              </span>
                             </TableCell>
                           </TableRow>
                         );
@@ -879,6 +878,30 @@ export function LiveClassesClient() {
                 <Input id="live-thumb" {...form.register("thumbnailReference")} placeholder="https://..." />
                 {form.formState.errors.thumbnailReference && (
                   <p className="mt-1 text-xs text-[#b3261e]">{form.formState.errors.thumbnailReference.message}</p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="live-coach-subtitle">Coach Subtitle / Display (Optional)</Label>
+                <Input
+                  id="live-coach-subtitle"
+                  {...form.register("coachSubtitle")}
+                  placeholder="Coach Dr.Venktesh – Spiritual Angel Healer"
+                />
+                {form.formState.errors.coachSubtitle && (
+                  <p className="mt-1 text-xs text-[#b3261e]">{form.formState.errors.coachSubtitle.message}</p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="live-joining-note">Joining Time Notice (Optional)</Label>
+                <Input
+                  id="live-joining-note"
+                  {...form.register("joiningNote")}
+                  placeholder="Must join at 5"
+                />
+                {form.formState.errors.joiningNote && (
+                  <p className="mt-1 text-xs text-[#b3261e]">{form.formState.errors.joiningNote.message}</p>
                 )}
               </div>
 
@@ -1109,19 +1132,6 @@ export function LiveClassesClient() {
                             <RefreshCw className="h-3.5 w-3.5" />
                             Sync Zoom Status
                           </Button>
-                          {detailQuery.data.zoomJoinUrl && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                navigator.clipboard?.writeText(detailQuery.data.zoomJoinUrl!);
-                                toast("Participant Zoom join link copied.");
-                              }}
-                            >
-                              <Copy className="h-3.5 w-3.5" />
-                              Copy Student Join Link
-                            </Button>
-                          )}
                           {detailQuery.data.sessionStatus !== "CANCELLED" && (
                             <Button
                               variant="gold"
