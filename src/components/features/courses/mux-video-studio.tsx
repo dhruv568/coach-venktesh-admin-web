@@ -93,7 +93,7 @@ export function MuxVideoStudio({
       const ok = await confirm({
         title: "Replace Existing Lesson Video?",
         description:
-          "Replacing this video preserves history in lesson_video_history and transitions the lesson until the new Mux asset is READY.",
+          "Replacing this video archives the previous video record and keeps the lesson in draft processing until the new video is ready.",
         confirmLabel: "Replace Video",
         destructive: true,
       });
@@ -125,21 +125,21 @@ export function MuxVideoStudio({
         };
         xhr.onload = () => {
           if (xhr.status >= 200 && xhr.status < 300) resolve();
-          else reject(new Error(`Mux direct upload failed with status ${xhr.status}`));
+          else reject(new Error(`Video upload failed with status ${xhr.status}. Please retry.`));
         };
-        xhr.onerror = () => reject(new Error("Network error uploading directly to Mux."));
-        xhr.onabort = () => reject(new Error("Direct upload cancelled by administrator."));
+        xhr.onerror = () => reject(new Error("Network error while uploading video. Please check your connection and retry."));
+        xhr.onabort = () => reject(new Error("Video upload cancelled by administrator."));
         xhr.send(selectedFile);
       });
 
       xhrRef.current = null;
       await adminApi.refreshMuxStatus(courseId, lesson.id);
-      toast("Video uploaded directly to Mux. Processing status synced.", "success");
+      toast("Video uploaded successfully. Processing status synced.", "success");
       setSelectedFile(null);
       await onUpdated();
     } catch (e) {
       xhrRef.current = null;
-      toast(e instanceof Error ? e.message : "Mux direct upload stopped.", "error");
+      toast(e instanceof Error ? e.message : "Video upload could not be completed.", "error");
       await onUpdated();
     } finally {
       setUploading(false);
@@ -154,7 +154,7 @@ export function MuxVideoStudio({
     setBusyAction(true);
     try {
       await adminApi.cancelMuxUpload(courseId, lesson.id);
-      toast("Mux direct upload cancelled.", "info");
+      toast("Video upload cancelled.", "info");
       await onUpdated();
     } catch (e) {
       toast(e instanceof Error ? e.message : "Could not cancel upload.", "error");
@@ -169,10 +169,10 @@ export function MuxVideoStudio({
       const updated = (await adminApi.refreshMuxStatus(courseId, lesson.id)) as {
         videoProcessingStatus?: string;
       };
-      toast(`Mux video status: ${updated.videoProcessingStatus || "synced"}`, "info");
+      toast(`Video status: ${updated.videoProcessingStatus || "synced"}`, "info");
       await onUpdated();
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Failed to refresh Mux status.", "error");
+      toast(e instanceof Error ? e.message : "Failed to refresh video status.", "error");
     } finally {
       setBusyAction(false);
     }
@@ -229,16 +229,16 @@ export function MuxVideoStudio({
     <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold text-[var(--text-heading)]">Mux Video Delivery:</span>
+          <span className="font-semibold text-[var(--text-heading)]">Course Video Status:</span>
           <StatusBadge status={status} />
           <span className="text-[var(--text-muted)]">
-            Policy: <strong>{lesson.muxPlaybackPolicy || "signed"}</strong> · Duration:{" "}
+            Protection: <strong>{lesson.muxPlaybackPolicy === "signed" ? "Protected Stream" : lesson.muxPlaybackPolicy || "Protected Stream"}</strong> · Duration:{" "}
             {formatDuration(lesson.durationSeconds)}
           </span>
         </div>
         {lesson.muxAssetId && (
           <span className="font-mono text-[11px] text-[var(--text-muted)]">
-            Asset: {lesson.muxAssetId}
+            Video ID: {lesson.muxAssetId}
           </span>
         )}
       </div>
@@ -295,7 +295,7 @@ export function MuxVideoStudio({
       {uploading && (
         <div className="space-y-1.5">
           <div className="flex justify-between text-xs font-semibold text-[var(--text-heading)]">
-            <span>Streaming directly to Mux signed upload URL…</span>
+            <span>Uploading video securely…</span>
             <span>{progress}%</span>
           </div>
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-muted)]">
@@ -316,7 +316,7 @@ export function MuxVideoStudio({
           onClick={() => void startUpload()}
         >
           <CloudUpload className="h-3.5 w-3.5" />
-          {hasExistingAsset ? "Replace Video" : "Direct Upload to Mux"}
+          {hasExistingAsset ? "Replace Video" : "Upload Video"}
         </Button>
 
         {(uploading || status === "UPLOADING") && (
@@ -344,7 +344,7 @@ export function MuxVideoStudio({
             onClick={() => void handlePreviewSigned()}
           >
             <Play className="h-3.5 w-3.5" />
-            Preview Signed Stream
+            Preview Course Video
           </Button>
         )}
 
@@ -395,13 +395,13 @@ export function MuxVideoStudio({
         </details>
       )}
 
-      {/* Signed Mux HLS Video Preview Modal */}
+      {/* Protected Video Preview Modal */}
       <Dialog open={Boolean(previewData)} onOpenChange={(open) => !open && setPreviewData(null)}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Signed Video Preview — {lesson.title}</DialogTitle>
+            <DialogTitle>Course Video Preview — {lesson.title}</DialogTitle>
             <DialogDescription>
-              Streaming with short-lived RS256 signed Mux playback token. Expires{" "}
+              Playing via protected stream access. Session expires{" "}
               {previewData ? formatIstDateTime(previewData.expiresAt) : ""}.
             </DialogDescription>
           </DialogHeader>

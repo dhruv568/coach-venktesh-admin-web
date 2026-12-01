@@ -93,7 +93,7 @@ export function LoginClient() {
     setServerError(null);
     const country = PhoneCountries.find((c) => c.dialCode === values.dialCode) ?? PhoneCountries[0];
     if (country.dialCode !== "+91") {
-      setServerError("SMS verification via MyProFunnels requires an Indian mobile number (+91).");
+      setServerError("SMS verification requires an Indian mobile number (+91).");
       return;
     }
     if (!country.pattern.test(values.nationalNumber.trim())) {
@@ -249,7 +249,7 @@ export function LoginClient() {
               <p className="mt-1.5 text-sm text-[var(--text-muted)]">
                 {step === "phone"
                   ? "Sign in with your authorized Super Admin mobile number."
-                  : "Enter the 6-digit verification code sent via MyProFunnels SMS."}
+                  : "Enter the 6-digit verification code sent to your mobile number."}
               </p>
             </div>
 

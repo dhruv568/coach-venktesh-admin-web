@@ -484,17 +484,40 @@ export const adminApi = {
       signal,
     }),
 
-  previewRepairAction: (actionKey: string, targetId?: string) =>
-    apiRequest<{
+  previewRepairAction: (
+    actionKey: string,
+    targetOrPayload?: string | { targetId?: string; incidentIds?: string[] },
+  ) => {
+    const body =
+      typeof targetOrPayload === "string"
+        ? { targetId: targetOrPayload }
+        : targetOrPayload ?? {};
+    return apiRequest<{
       action: RepairActionDefinition;
       impactPreview: { affectedCount: number; description: string; [k: string]: unknown };
     }>(`/api/admin/troubleshooting/actions/${actionKey}/preview`, {
       method: "POST",
-      body: targetId ? { targetId } : {},
-    }),
+      body,
+    });
+  },
 
-  executeRepairAction: (actionKey: string, targetId?: string, idempotencyKey?: string) =>
-    apiRequest<{
+  executeRepairAction: (
+    actionKey: string,
+    targetOrPayload?:
+      | string
+      | {
+          targetId?: string;
+          incidentIds?: string[];
+          reason?: string;
+          resolutionType?: "MANUAL_ACKNOWLEDGMENT" | "VERIFIED_TECHNICAL_RECOVERY";
+        },
+    idempotencyKey?: string,
+  ) => {
+    const payload =
+      typeof targetOrPayload === "string"
+        ? { targetId: targetOrPayload }
+        : targetOrPayload ?? {};
+    return apiRequest<{
       operationId: string;
       idempotentReplay: boolean;
       canRollback: boolean;
@@ -503,10 +526,11 @@ export const adminApi = {
       method: "POST",
       confirm: true,
       body: {
-        ...(targetId ? { targetId } : {}),
+        ...payload,
         idempotencyKey: idempotencyKey || `web_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
       },
-    }),
+    });
+  },
 
   rollbackRepairOperation: (operationId: string) =>
     apiRequest(`/api/admin/troubleshooting/operations/${operationId}/rollback`, {

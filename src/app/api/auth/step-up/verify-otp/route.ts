@@ -39,16 +39,20 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const upstream = await backendFetch("/auth/step-up/verify-otp", {
+    const upstream = await backendFetch<{ code?: string }>("/auth/step-up/verify-otp", {
       method: "POST",
       token,
       body: parsed.data,
+      timeoutMs: 25000,
     });
     const res = NextResponse.json(upstream.data, {
       status: upstream.status,
       headers: { "Cache-Control": "no-store" },
     });
-    if (upstream.status === 401) clearSessionCookie(res, request);
+    const upstreamCode = String(upstream.data?.code ?? "");
+    if (upstream.status === 401 && !upstreamCode.startsWith("OTP_")) {
+      clearSessionCookie(res, request);
+    }
     return res;
   } catch {
     return NextResponse.json(

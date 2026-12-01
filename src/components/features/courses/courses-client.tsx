@@ -463,10 +463,10 @@ export function CoursesClient() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold text-[var(--text-heading)] sm:text-3xl">
-            Courses, Curriculum &amp; Mux Video Studio
+            Courses, Curriculum &amp; Video Studio
           </h1>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            Author courses, organize modules and lessons, stream direct Mux uploads, and manage
+            Author courses, organize modules and lessons, upload protected videos, and manage
             student enrollments.
           </p>
         </div>
@@ -482,14 +482,14 @@ export function CoursesClient() {
         </div>
       </div>
 
-      {/* Mux Delivery Status Bar */}
+      {/* Video Delivery Status Bar */}
       <Card className="border-[var(--border-gold)]">
         <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-semibold text-[var(--text-heading)]">Mux Video Delivery:</span>
-            <StatusBadge status={muxCfg?.status || "Not Configured"} />
+            <span className="font-semibold text-[var(--text-heading)]">Video Streaming Service:</span>
+            <StatusBadge status={muxCfg?.status || "Unavailable"} />
             <span className="text-xs text-[var(--text-muted)]">
-              {muxCfg?.summary || "Checking Mux signing and upload configuration…"}
+              {muxCfg?.summary || "Checking video upload and playback readiness…"}
             </span>
           </div>
           <span className="text-xs text-[var(--text-muted)]">
@@ -553,7 +553,7 @@ export function CoursesClient() {
       ) : !coursesQuery.data?.items.length ? (
         <EmptyState
           title="No courses created yet"
-          message="Create a category and first course to start uploading lessons to Mux."
+          message="Create a category and first course to start uploading protected lesson videos."
           action={
             <Button variant="gold" disabled={!categoriesQuery.data?.items.length} onClick={openCreateCourse}>
               <Plus className="h-4 w-4" /> Create First Course
@@ -698,7 +698,7 @@ export function CoursesClient() {
                     <TabsList>
                       <TabsTrigger value="curriculum">
                         <Layers className="h-3.5 w-3.5" />
-                        Modules, Lessons &amp; Mux ({detail.lessons.length})
+                        Modules, Lessons &amp; Video ({detail.lessons.length})
                       </TabsTrigger>
                       <TabsTrigger value="enrollments">
                         <BookOpen className="h-3.5 w-3.5" />
@@ -754,7 +754,7 @@ export function CoursesClient() {
                         )}
                       </div>
 
-                      {/* Lessons List & Mux Studio */}
+                      {/* Lessons List & Video Management */}
                       <div className="flex items-center justify-between">
                         <h4 className="text-sm font-semibold text-[var(--text-heading)]">
                           Lessons ({detail.lessons.length})
@@ -768,7 +768,7 @@ export function CoursesClient() {
                       {detail.lessons.length === 0 ? (
                         <EmptyState
                           title="No lessons added yet"
-                          message="Add your first lesson, then upload its video directly to Mux with signed playback."
+                          message="Add your first lesson, then upload its course video with protected playback."
                         />
                       ) : (
                         <div className="space-y-4">
@@ -1073,7 +1073,7 @@ export function CoursesClient() {
           <DialogHeader>
             <DialogTitle>{editingLesson ? "Edit Lesson" : "Add Lesson"}</DialogTitle>
             <DialogDescription>
-              Lessons are created as DRAFT and can be published once their Mux video is READY.
+              Lessons are created as DRAFT and can be published once their course video is ready.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={lessonForm.handleSubmit(submitLesson)} className="space-y-4">

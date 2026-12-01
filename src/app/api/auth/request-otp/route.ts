@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
     const upstream = await backendFetch("/auth/request-otp", {
       method: "POST",
       body: { phone: parsed.data.phone, signUp: false },
+      timeoutMs: 25000,
     });
     return NextResponse.json(upstream.data, {
       status: upstream.status,

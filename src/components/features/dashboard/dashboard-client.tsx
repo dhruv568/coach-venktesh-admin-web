@@ -259,7 +259,7 @@ export function DashboardClient() {
 
   const quickActions = [
 
-    { href: "/courses", label: "Create Course / Mux Upload", icon: BookOpen },
+    { href: "/courses", label: "Create Course / Upload Video", icon: BookOpen },
 
     { href: "/live-classes", label: "Schedule Zoom Class", icon: Video },
 
@@ -434,7 +434,7 @@ export function DashboardClient() {
 
             <CardDescription>
 
-              Direct counts from PostgreSQL — zero simulated or placeholder metrics.
+              Direct verified platform counts across courses, learners, and orders.
 
             </CardDescription>
 
@@ -650,7 +650,7 @@ export function DashboardClient() {
 
               <div>
 
-                <p className="text-sm font-semibold">NestJS Backend API</p>
+                <p className="text-sm font-semibold">Application Server</p>
 
                 <p className="text-xs text-[var(--text-muted)]">
 
@@ -668,7 +668,7 @@ export function DashboardClient() {
 
               <div>
 
-                <p className="text-sm font-semibold">PostgreSQL Database</p>
+                <p className="text-sm font-semibold">Primary Database</p>
 
                 <p className="text-xs text-[var(--text-muted)]">
 

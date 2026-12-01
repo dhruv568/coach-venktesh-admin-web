@@ -33,7 +33,7 @@ export function SupportChatClient() {
   React.useEffect(() => { const timer = setTimeout(() => { setDebouncedSearch(search.trim()); setPage(1); }, 300); return () => clearTimeout(timer); }, [search]);
   const inbox = useQuery({ queryKey: ["chat", "inbox", debouncedSearch, status, unread, page], queryFn: ({ signal }) => apiRequest<Page<Conversation> & { totalUnreadConversations: number }>(`${base}/conversations${buildQuery({ search: debouncedSearch, status, unreadOnly: unread || undefined, page, pageSize: 20 })}`, { signal }), refetchInterval: (q) => q.state.error ? false : 5000, retry: false });
   return <div className="space-y-5">
-    <div><h1 className="font-display text-3xl font-bold text-[var(--text-heading)]">Student Support Chat</h1><p className="mt-2 text-sm text-[var(--text-muted)]">Private, auditable student support. Updates refresh every 5 seconds while this page is active. Typing indicators are unavailable with polling.</p></div>
+    <div><h1 className="font-display text-3xl font-bold text-[var(--text-heading)]">Student Support Chat</h1><p className="mt-2 text-sm text-[var(--text-muted)]">Private, auditable student support. Messages refresh automatically every 5 seconds while this page is active.</p></div>
     <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(260px,340px)_minmax(0,1fr)]">
       <Card><CardContent className="space-y-3 p-4">
         <Input aria-label="Search conversations" placeholder="Search student name, phone or email" maxLength={100} value={search} onChange={(e) => setSearch(e.target.value)} />

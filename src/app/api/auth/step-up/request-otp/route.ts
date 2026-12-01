@@ -24,6 +24,7 @@ export async function POST(request: NextRequest) {
     const upstream = await backendFetch("/auth/step-up/request-otp", {
       method: "POST",
       token,
+      timeoutMs: 25000,
     });
     const res = NextResponse.json(upstream.data, {
       status: upstream.status,

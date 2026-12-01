@@ -58,6 +58,7 @@ export async function POST(request: NextRequest) {
     const verifyRes = await backendFetch<VerifyUpstreamBody>("/auth/verify-otp", {
       method: "POST",
       body: parsed.data,
+      timeoutMs: 25000,
     });
 
     if (!verifyRes.ok || !verifyRes.data?.token) {

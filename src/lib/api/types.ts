@@ -17,7 +17,7 @@ export type LiveSessionAccessType = "FREE" | "ENROLLMENT_RESTRICTED" | "PAID" | 
 export type LiveSessionStatus = "SCHEDULED" | "LIVE" | "COMPLETED" | "CANCELLED";
 export type GatewayStatus = "PENDING" | "FAILED" | "CAPTURED" | "RECONCILIATION_REQUIRED";
 export type PaymentPurpose = "COURSE" | "BOOKING" | "LIVE_SESSION";
-export type HealthStatusLevel = "Healthy" | "Degraded" | "Unavailable" | "Not Configured";
+export type HealthStatusLevel = "Healthy" | "Degraded" | "Unavailable" | "Unverified" | "Not Configured";
 
 export interface AdminSessionMe {
   authenticated: boolean;
@@ -50,6 +50,7 @@ export interface IntegrationHealthItem {
   status: HealthStatusLevel;
   configured: boolean;
   summary: string;
+  verificationState?: "Verified" | "Unverified" | "Unavailable" | "Degraded";
 }
 
 export interface AuditLogItem {
@@ -617,9 +618,26 @@ export interface RepairActionDefinition {
   title: string;
   explanation: string;
   requiresTargetId: boolean;
+  requiresIncidentSelection?: boolean;
   targetLabel?: string;
   requiresConfirmation: boolean;
   rollbackSupported: boolean;
+}
+
+export interface DiagnosticErrorEvent {
+  id: string;
+  category: string;
+  operationName: string;
+  status: string;
+  sanitizedMessage: string;
+  requestId: string | null;
+  resolvedAt?: string | null;
+  lifecycle?: "ACTIVE_INCIDENT" | "HISTORICAL_UNRESOLVED" | "RESOLVED_HISTORICAL";
+  isHistorical?: boolean;
+  ageHours?: number;
+  resolutionType?: "MANUAL_ACKNOWLEDGMENT" | "VERIFIED_TECHNICAL_RECOVERY" | null;
+  resolutionReason?: string | null;
+  createdAt: string;
 }
 
 export interface SystemDiagnosticsResponse {
@@ -634,20 +652,33 @@ export interface SystemDiagnosticsResponse {
     latencyMs: number;
   };
   integrations: IntegrationHealthItem[];
-  recentApiErrors: Array<{
-    id: string;
-    category: string;
-    operationName: string;
-    status: string;
-    sanitizedMessage: string;
-    requestId: string | null;
-    createdAt: string;
-  }>;
+  activeIncidents?: DiagnosticErrorEvent[];
+  historicalErrors?: DiagnosticErrorEvent[];
+  errorSummary?: {
+    recentErrorsCount?: number;
+    activeRecentCount: number;
+    unresolvedHistoricalCount: number;
+    confirmedOngoingCount?: number;
+    resolvedHistoricalCount: number;
+    manualAcknowledgmentCount?: number;
+    verifiedRecoveryCount?: number;
+    totalOpenIncidents: number;
+    failedBackgroundCount: number;
+    windowHours: number;
+    displayLimits?: {
+      activeIncidentsLimit: number;
+      historicalErrorsLimit: number;
+      backgroundJobsLimit: number;
+      activeTruncated: boolean;
+    };
+  };
+  recentApiErrors: DiagnosticErrorEvent[];
   failedBackgroundOperations: Array<{
     id: string;
     operationName: string;
     status: string;
     sanitizedMessage: string;
+    requestId?: string | null;
     retryCount: number;
     createdAt: string;
   }>;

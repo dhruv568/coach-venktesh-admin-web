@@ -305,7 +305,7 @@ export function PaymentsClient() {
       {data.items.length === 0 ? (
         <EmptyState
           title="No payment orders recorded"
-          message="Payment orders created by courses, consultations, or paid live classes appear here once recorded in PostgreSQL."
+          message="Payment orders from courses, consultations, and paid live classes appear here once recorded."
         />
       ) : (
         <div className="space-y-4">
