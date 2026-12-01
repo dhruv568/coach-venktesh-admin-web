@@ -92,9 +92,12 @@ export function wallTimeToUtcIso(date: string, time: string, timeZone: string): 
     const offset1 = getTimeZoneOffsetMs(approxUtc, timeZone);
     const pass1 = new Date(approxUtc.getTime() - offset1);
     const offset2 = getTimeZoneOffsetMs(pass1, timeZone);
-    return new Date(approxUtc.getTime() - offset2).toISOString();
+    const iso = new Date(approxUtc.getTime() - offset2).toISOString();
+    const wall = utcIsoToWallTime(iso, timeZone);
+    if (wall.date !== date || wall.time !== time) throw new Error('Invalid local time');
+    return iso;
   } catch {
-    return approxUtc.toISOString();
+    throw new Error('This local time does not exist in the selected timezone. Choose another time.');
   }
 }
 
@@ -145,6 +148,8 @@ export function LiveClassesClient() {
   const [diagnosticsOpen, setDiagnosticsOpen] = React.useState(false);
 
   const [formOpen, setFormOpen] = React.useState(false);
+  const saveInFlight = React.useRef(false);
+  const createSlug = React.useRef('');
   const [editingSession, setEditingSession] = React.useState<AdminLiveSession | null>(null);
   const [selectedSessionId, setSelectedSessionId] = React.useState<string | null>(null);
   const [detailTab, setDetailTab] = React.useState("overview");
@@ -260,6 +265,7 @@ export function LiveClassesClient() {
   const watchedThumbnail = form.watch("thumbnailReference");
 
   const openCreateModal = () => {
+    createSlug.current = `live-${crypto.randomUUID()}`;
     setEditingSession(null);
     form.reset({
       title: "",
@@ -315,7 +321,13 @@ export function LiveClassesClient() {
 
   const handleSaveSession = form.handleSubmit(async (raw) => {
     const parsed = LiveSessionFormSchema.parse(raw);
-    const startAt = wallTimeToUtcIso(parsed.date, parsed.time, parsed.timezone);
+    let startAt: string;
+    try {
+      startAt = wallTimeToUtcIso(parsed.date, parsed.time, parsed.timezone);
+    } catch (error) {
+      form.setError('time', { message: error instanceof Error ? error.message : 'Invalid local time.' });
+      return;
+    }
 
     if (parsed.accessType === "ENROLLMENT_RESTRICTED" && !parsed.courseId) {
       form.setError("courseId", { message: "Select a required course for restricted access." });
@@ -335,7 +347,7 @@ export function LiveClassesClient() {
       courseId: parsed.accessType === "ENROLLMENT_RESTRICTED" ? parsed.courseId || null : null,
       priceMinor: parsed.accessType === "PAID" ? Math.round(parsed.priceInr * 100) : 0,
       publicationStatus: parsed.published ? "PUBLISHED" : "DRAFT",
-      ...(editingSession ? {} : { autoCreateZoom: parsed.autoCreateZoom }),
+      ...(editingSession ? {} : { createZoomMeeting: parsed.autoCreateZoom, slug: createSlug.current }),
     };
 
     try {
@@ -352,6 +364,7 @@ export function LiveClassesClient() {
       setFormOpen(false);
     } catch (err) {
       toast(err instanceof Error ? err.message : "Failed to save live class.", "error");
+
     }
   });
 
@@ -838,7 +851,12 @@ export function LiveClassesClient() {
               Configure date, timezone, capacity, access policy, and optional Zoom synchronization.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSaveSession} className="space-y-4">
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            if (saveInFlight.current) return;
+            saveInFlight.current = true;
+            void handleSaveSession(event).finally(() => { saveInFlight.current = false; });
+          }} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <Label htmlFor="live-title">Session Title</Label>
@@ -939,7 +957,7 @@ export function LiveClassesClient() {
               {watchedAccessType === "PAID" && (
                 <div>
                   <Label htmlFor="live-price">Session Fee (INR)</Label>
-                  <Input id="live-price" type="number" min={0} step="1" {...form.register("priceInr")} />
+                  <Input id="live-price" type="number" min={0.01} step="0.01" {...form.register("priceInr")} />
                 </div>
               )}
 
@@ -977,6 +995,7 @@ export function LiveClassesClient() {
               </div>
             </div>
 
+            {Object.entries(form.formState.errors).map(([key, error]) => <p role="alert" className="text-xs text-[#b3261e]" key={key}>{key}: {error.message}</p>)}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setFormOpen(false)}>
                 Cancel

@@ -79,6 +79,7 @@ export async function apiRequest<T>(
     code?: string;
     message?: string;
     error?: string;
+    requestId?: string;
   };
 
   if (res.status === 401 && !options.skipAuthRedirect) {
@@ -106,8 +107,10 @@ export async function apiRequest<T>(
   }
 
   if (!res.ok) {
+    const reference = typeof data.requestId === 'string' && /^[a-zA-Z0-9-]{1,80}$/.test(data.requestId)
+      ? ` (Request ID: ${data.requestId})` : '';
     throw new ApiClientError(
-      data.message || data.error || `Request failed (${res.status})`,
+      `${data.message || data.error || `Request failed (${res.status})`}${reference}`,
       res.status,
       data.code,
     );

@@ -8,6 +8,8 @@ import {
   verifyCsrfRequest,
 } from "@/lib/server/session-cookie";
 
+export const maxDuration = 90;
+
 const ALLOWED_PUBLIC_READ_SUBPATHS = [
   /^consultations\/[0-9a-f-]{36}\/availability$/i,
   /^app-config$/i,
@@ -82,6 +84,7 @@ async function handleProxy(
       token,
       body,
       headers: extraHeaders,
+      ...(method === "POST" && upstreamPath === "/admin/live-sessions" ? { timeoutMs: 75000 } : {}),
     });
 
     const response = NextResponse.json(upstream.data, {

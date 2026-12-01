@@ -61,6 +61,7 @@ export function CoursesClient() {
   const [selectedCourseId, setSelectedCourseId] = React.useState<string | null>(null);
 
   const [courseDialogOpen, setCourseDialogOpen] = React.useState(false);
+  const courseSaveInFlight = React.useRef(false);
   const [editingCourse, setEditingCourse] = React.useState<AdminCourseDetail | null>(null);
   const [categoryDialogOpen, setCategoryDialogOpen] = React.useState(false);
   const [catName, setCatName] = React.useState("");
@@ -250,6 +251,7 @@ export function CoursesClient() {
       await refreshAll();
     } catch (e) {
       toast(e instanceof Error ? e.message : "Could not save course.", "error");
+
     }
   };
 
@@ -473,7 +475,7 @@ export function CoursesClient() {
             <FolderPlus className="h-4 w-4" />
             New Category
           </Button>
-          <Button variant="gold" onClick={openCreateCourse}>
+          <Button variant="gold" disabled={!categoriesQuery.data?.items.length} onClick={openCreateCourse}>
             <Plus className="h-4 w-4" />
             Create Course
           </Button>
@@ -553,7 +555,7 @@ export function CoursesClient() {
           title="No courses created yet"
           message="Create a category and first course to start uploading lessons to Mux."
           action={
-            <Button variant="gold" onClick={openCreateCourse}>
+            <Button variant="gold" disabled={!categoriesQuery.data?.items.length} onClick={openCreateCourse}>
               <Plus className="h-4 w-4" /> Create First Course
             </Button>
           }
@@ -930,6 +932,8 @@ export function CoursesClient() {
         </div>
       )}
 
+      {categoriesQuery.isError && <ErrorState message="Could not load course categories. Retry before creating a course." onRetry={() => categoriesQuery.refetch()} />}
+      {categoriesQuery.isSuccess && categoriesQuery.data.items.length === 0 && <p role="status">Create a category first to enable course creation.</p>}
       {/* Create / Edit Course Dialog */}
       <Dialog open={courseDialogOpen} onOpenChange={setCourseDialogOpen}>
         <DialogContent className="max-w-2xl">
@@ -939,7 +943,12 @@ export function CoursesClient() {
               Configure course metadata, pricing, visibility, and thumbnail reference.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={courseForm.handleSubmit(submitCourse)} className="space-y-4">
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            if (courseSaveInFlight.current) return;
+            courseSaveInFlight.current = true;
+            void courseForm.handleSubmit(submitCourse)(event).finally(() => { courseSaveInFlight.current = false; });
+          }} className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <Label htmlFor="c-cat">Category</Label>

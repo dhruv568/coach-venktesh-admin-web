@@ -63,9 +63,14 @@ export const LiveSessionFormSchema = z.object({
     .optional()
     .or(z.literal("")),
   instructorName: z.string().trim().min(2).max(100),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Select a valid date."),
-  time: z.string().regex(/^\d{2}:\d{2}$/, "Select a valid time."),
-  timezone: z.string().min(2).max(64),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Select a valid date.").refine((value) => {
+    const date = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }, "Select a valid calendar date."),
+  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Select a valid time."),
+  timezone: z.string().min(2).max(64).refine((value) => {
+    try { new Intl.DateTimeFormat('en', { timeZone: value }); return true; } catch { return false; }
+  }, "Select a valid timezone."),
   durationMinutes: z.coerce.number().int().min(5).max(480),
   capacity: z.coerce.number().int().min(1).max(100000),
   accessType: z.enum(["FREE", "ENROLLMENT_RESTRICTED", "PAID", "INVITE_ONLY"]),
@@ -73,6 +78,8 @@ export const LiveSessionFormSchema = z.object({
   priceInr: z.coerce.number().min(0).max(1000000),
   published: z.boolean(),
   autoCreateZoom: z.boolean(),
+}).refine((value) => value.accessType !== "PAID" || Math.round(value.priceInr * 100) > 0, {
+  path: ["priceInr"], message: "Paid sessions require a price of at least INR 0.01.",
 });
 
 export const SemverRegex = /^\d+\.\d+\.\d+$/;
