@@ -30,6 +30,9 @@ const STATUS_STYLES: Record<string, string> = {
   UPLOADING: "border-[#9a6700]/35 bg-[#9a6700]/12 text-[#9a6700] dark:text-[#facc15]",
   PROCESSING: "border-[#9a6700]/35 bg-[#9a6700]/12 text-[#9a6700] dark:text-[#facc15]",
   RECONCILIATION_REQUIRED: "border-[#9a6700]/35 bg-[#9a6700]/12 text-[#9a6700] dark:text-[#facc15]",
+  PARTIALLY_REFUNDED: "border-[#9a6700]/35 bg-[#9a6700]/12 text-[#9a6700] dark:text-[#facc15]",
+  REQUESTED: "border-[#9a6700]/35 bg-[#9a6700]/12 text-[#9a6700] dark:text-[#facc15]",
+  REFUNDED: "border-[#42144f]/30 bg-[#f5edf7] text-[#42144f] dark:bg-[#78338d]/25 dark:text-[#e9d5ff]",
   SCHEDULED: "border-[#42144f]/30 bg-[#42144f]/10 text-[#42144f] dark:border-[#d8a83e]/35 dark:bg-[#d8a83e]/15 dark:text-[#f6e7ba]",
   PREPARED_NO_PROVIDER: "border-[#9a6700]/35 bg-[#9a6700]/12 text-[#9a6700] dark:text-[#facc15]",
   // Danger / Unavailable

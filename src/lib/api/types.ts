@@ -430,9 +430,15 @@ export interface AdminPaymentOrderItem {
   amountMinor: number;
   currency: string;
   status: GatewayStatus;
+  paymentStatus?: string;
+  titleSnapshot?: string | null;
+  cancelledAt?: string | null;
+  expiresAt?: string | null;
   verifiedAt: string | null;
   fulfilledAt: string | null;
   createdAt: string;
+  receipt?: { id: string; number: string; issuedAt: string } | null;
+  reservation?: { status: string; expiresAt: string } | null;
   user: { id: string; name: string; phoneMasked: string };
   booking: { id: string; status: BookingStatus; paymentStatus: BookingPaymentStatus; startAt: string } | null;
   course: { id: string; title: string } | null;
@@ -446,17 +452,38 @@ export interface AdminPaymentOrderItem {
     status: GatewayStatus;
     verifiedAt: string | null;
     createdAt: string;
+    refunds?: Array<{
+      id: string;
+      amountMinor: number;
+      reason: string;
+      status: string;
+      providerRefundId: string | null;
+      createdAt: string;
+    }>;
   }>;
 }
 
 export interface AdminPaymentsResponse extends PaginatedResponse<AdminPaymentOrderItem> {
   livePaymentsEnabled: boolean;
+  gateway?: {
+    mode: string;
+    provider: string;
+    status: string;
+    summary: string;
+    keyIdPrefix: string;
+    webhookConfigured: boolean;
+    distributionChannel?: string;
+    directApkDigitalCheckoutEnabled?: boolean;
+    storeBillingEnabled?: boolean;
+  };
   summary: {
     totalOrders: number;
     capturedCount: number;
     pendingCount: number;
     failedCount: number;
     reconciliationRequiredCount: number;
+    refundedCount?: number;
+    refundedVolumeMinor?: number;
     capturedVolumeMinor: number;
     currency: string;
   };
@@ -469,6 +496,7 @@ export interface AdminPaymentsResponse extends PaginatedResponse<AdminPaymentOrd
     status: GatewayStatus;
     bookingId: string | null;
     courseId: string | null;
+    liveSessionId?: string | null;
     createdAt: string;
     updatedAt: string;
   }>;

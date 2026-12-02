@@ -188,7 +188,7 @@ export function PaymentsClient() {
               </div>
               <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                 {data.livePaymentsEnabled
-                  ? "Verified payment checkout is active in the current backend environment."
+                  ? `Verified payment checkout is active in the current backend environment.${data.gateway?.distributionChannel ? ` Channel: ${data.gateway.distributionChannel} (${data.gateway.directApkDigitalCheckoutEnabled ? "Razorpay enabled for courses, live classes & consultations" : "Razorpay enabled for consultations"}).` : ""}`
                   : "Live Razorpay payments are currently disabled (PAYMENTS_ENABLED=false). This portal preserves that safety lock and only reflects real database orders."}
               </p>
             </div>
@@ -336,6 +336,7 @@ export function PaymentsClient() {
                       <div className="mt-1 text-xs text-[var(--text-primary)]">
                         {order.course?.title ||
                           order.liveSession?.title ||
+                          order.titleSnapshot ||
                           (order.booking
                             ? `Consultation (${formatIstDateTime(order.booking.startAt)})`
                             : "—")}
@@ -351,7 +352,7 @@ export function PaymentsClient() {
                       {formatCurrencyMinor(order.amountMinor, order.currency)}
                     </TableCell>
                     <TableCell>
-                      <StatusBadge status={order.status} />
+                      <StatusBadge status={order.paymentStatus ?? order.status} />
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-xs">
                       {formatIstDateTime(order.createdAt)}
@@ -450,7 +451,7 @@ export function PaymentsClient() {
                     <span className="font-semibold">
                       {formatCurrencyMinor(selectedOrder.amountMinor, selectedOrder.currency)}
                     </span>
-                    <StatusBadge status={selectedOrder.status} />
+                    <StatusBadge status={selectedOrder.paymentStatus ?? selectedOrder.status} />
                   </div>
                 </div>
                 <div>
@@ -461,6 +462,27 @@ export function PaymentsClient() {
                   <div className="text-xs text-[var(--text-muted)]">Fulfilled At</div>
                   <div className="text-xs">{formatIstDateTime(selectedOrder.fulfilledAt)}</div>
                 </div>
+                {selectedOrder.receipt && (
+                  <div>
+                    <div className="text-xs text-[var(--text-muted)]">Receipt</div>
+                    <a
+                      className="text-xs font-medium text-[var(--brand-purple)] underline"
+                      href={`/api/admin/commerce/orders/${selectedOrder.id}/receipt.pdf`}
+                    >
+                      Download {selectedOrder.receipt.number}
+                    </a>
+                  </div>
+                )}
+                {(selectedOrder.cancelledAt || selectedOrder.expiresAt) && (
+                  <div>
+                    <div className="text-xs text-[var(--text-muted)]">
+                      {selectedOrder.cancelledAt ? "Cancelled At" : "Expires At"}
+                    </div>
+                    <div className="text-xs">
+                      {formatIstDateTime(selectedOrder.cancelledAt ?? selectedOrder.expiresAt ?? null)}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div>
@@ -476,20 +498,39 @@ export function PaymentsClient() {
                     {selectedOrder.transactions.map((tx) => (
                       <div
                         key={tx.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs"
+                        className="rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs"
                       >
-                        <div>
-                          <div className="font-mono font-medium">{tx.providerPaymentId}</div>
-                          <div className="text-[var(--text-muted)]">
-                            {tx.provider} • {formatIstDateTime(tx.createdAt)}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <div className="font-mono font-medium">{tx.providerPaymentId}</div>
+                            <div className="text-[var(--text-muted)]">
+                              {tx.provider} • {formatIstDateTime(tx.createdAt)}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold">
+                              {formatCurrencyMinor(tx.amountMinor, tx.currency)}
+                            </span>
+                            <StatusBadge status={tx.status} />
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold">
-                            {formatCurrencyMinor(tx.amountMinor, tx.currency)}
-                          </span>
-                          <StatusBadge status={tx.status} />
-                        </div>
+                        {tx.refunds && tx.refunds.length > 0 && (
+                          <div className="mt-2 space-y-1 border-t border-[var(--border-subtle)] pt-2">
+                            {tx.refunds.map((refund) => (
+                              <div key={refund.id} className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-[var(--text-muted)]">
+                                  Refund {refund.providerRefundId ?? refund.id.slice(0, 10)}: {refund.reason}
+                                </span>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-semibold">
+                                    {formatCurrencyMinor(refund.amountMinor, tx.currency)}
+                                  </span>
+                                  <StatusBadge status={refund.status} />
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
