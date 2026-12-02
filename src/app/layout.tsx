@@ -22,6 +22,13 @@ export const metadata: Metadata = {
   },
   description:
     "Official Super Admin command center for Coach Dr. Venktesh — Spiritual Angel Healer.",
+  icons: {
+    icon: {
+      url: "/favicon.ico?v=lotus-1",
+      type: "image/x-icon",
+      sizes: "16x16 32x32 48x48 64x64",
+    },
+  },
 };
 
 const THEME_INIT_SCRIPT = `
